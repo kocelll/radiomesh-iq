@@ -1,4 +1,4 @@
-RadioMesh IQ v46.1 beta UX53 — wydanie UX53-r40
+RadioMesh IQ v46.1 beta UX53 — wydanie UX53-r41
 Pierwsze uruchomienie
 
 1. Windows x64: rozpakuj paczkę i uruchom RadioMesh-IQ.exe. Jeśli używasz
@@ -121,7 +121,7 @@ Motyw Transceiver (lista motywów): bursztynowy wyświetlacz, zegar UTC,
 S-metr wskazówkowy (prawy klik: Ustaw S9), pasek informacji (Info ▾:
 NOAA, Open-Meteo, USGS, mesh). Tło widma: Opcje widma → Tło widma.
 Stacje (Radio): przemienniki z całej Polski, radio UKF (UKE), morskie,
-kolej, CB, satelity. „Lokalizacja…” – najbliższe pierwsze. „Podpisy ▾”
+kolej, CB, satelity. „Lokalizacja…” (miejscowość, lokator albo współrzędne) – najbliższe pierwsze. „Podpisy ▾”
 – co pokazać na widmie (każdą kategorię można ukryć). Mapa: Opcje →
 „Przemienniki”, kliknięcie → „Słuchaj w Radio”.
 DSP ▾ (Radio, obok Głośności): NB – trzaski, NR – szum (Siła NR),

@@ -192,26 +192,21 @@ class BandTree(ttk.Frame):
         import station_data
         home = station_data.home()
         data = station_data.repeaters()
-        where = f'{home[0]:.3f}, {home[1]:.3f} – najbliższe pierwsze' if home else 'nie ustawiona (odległości i podpisy w pobliżu wyłączone)'
+        name = station_data.home_name()
+        where = (f'{name} ({home[0]:.3f}, {home[1]:.3f})' if name else f'{home[0]:.3f}, {home[1]:.3f}') + ' – najbliższe pierwsze' if home else 'nie ustawiona (odległości i podpisy w pobliżu wyłączone)'
         self.place_text.set(f'Lokalizacja: {where}. Przemienniki: przemienniki.eu i przemienniki.net '
                             f'({data.get("date") or "?"}), radio UKF: UKE.{extra}')
 
     def ask_home(self):
-        from tkinter import simpledialog, messagebox
-        import station_data
-        value = simpledialog.askstring('Moja lokalizacja', 'Lokator QTH (np. KO02MD) albo szerokość, długość '
-                                       '(np. 52.23, 21.01).\nPuste pole usuwa lokalizację.', parent=self)
-        if value is None:
-            return
-        position = station_data.parse_position(value) if value.strip() else None
-        if value.strip() and position is None:
-            messagebox.showerror('Moja lokalizacja', 'Nie rozpoznano lokatora ani współrzędnych.', parent=self)
-            return
-        station_data.set_home(position)
-        self.show_place()
-        self.fill_catalog()
-        if self.on_home:
-            self.on_home()
+        """UX53-r41: place name too (offline names, then OpenStreetMap), locator or coordinates."""
+        import home_dialog
+
+        def done(position):
+            self.show_place()
+            self.fill_catalog()
+            if self.on_home:
+                self.on_home()
+        return home_dialog.ask(self, done)
 
     def refresh_repeaters(self):
         import threading

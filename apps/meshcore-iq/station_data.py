@@ -204,7 +204,18 @@ def home():
     return None
 
 
-def set_home(position):
+def home_name():
+    """Name of the place chosen as home (UX53-r41), or ''."""
+    import preferences
+    try:
+        data = json.loads(preferences.path().read_text(encoding='utf-8'))
+        value = data.get('home_name') if isinstance(data, dict) else None
+    except (OSError, ValueError):
+        value = None
+    return str(value) if value and data.get('home_position') else ''
+
+
+def set_home(position, name=None):
     import preferences
     target = preferences.path()
     try:
@@ -213,6 +224,7 @@ def set_home(position):
     except (OSError, ValueError):
         data = {}
     data['home_position'] = list(position) if position else None
+    data['home_name'] = str(name) if position and name else None
     target.parent.mkdir(parents=True, exist_ok=True)
     temporary = target.with_suffix('.home.tmp')
     temporary.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding='utf-8')

@@ -132,6 +132,7 @@ class View(ttk.Frame):
         self.subtitle = tk.StringVar(value='')
         self.text = tk.StringVar(value='')
         self.signal = tk.StringVar(value='')
+        self.place = tk.StringVar(value='')
         self.build()
         self.fill()
         self.volume.trace_add('write', lambda *a: self.volume_changed())
@@ -146,6 +147,14 @@ class View(ttk.Frame):
         right.pack(side='left', fill='both', expand=True, padx=(8, 0))
         self.left, self.right = left, right
 
+        # Buttons on top (UX53-r41): under a tall list they were out of sight.
+        top = ttk.Frame(left); top.pack(fill='x', pady=(0, 4))
+        self.scan_button = ttk.Button(top, text='Skanuj DAB+', command=self.scan)
+        self.scan_button.pack(side='left')
+        ttk.Button(top, text='Odtwórz', command=self.play_selected).pack(side='left', padx=6)
+        ttk.Button(top, text='Lokalizacja…', command=self.ask_home).pack(side='left')
+        ttk.Label(top, textvariable=self.status, style='MainMuted.TLabel').pack(side='left', padx=(8, 0))
+        ttk.Label(left, textvariable=self.place, style='MainMuted.TLabel').pack(fill='x', pady=(0, 4))
         table = ttk.Frame(left); table.pack(fill='both', expand=True)
         self.tree = ttk.Treeview(table, columns=('where', 'detail'), show='tree headings', selectmode='browse', height=16)
         self.tree.heading('#0', text='Stacja', anchor='w')
@@ -161,14 +170,6 @@ class View(ttk.Frame):
         self.tree.bind('<Double-1>', lambda e: self.play_selected())
         self.tree.bind('<Return>', lambda e: self.play_selected())
         self.tree.tag_configure('playing', foreground='#e0a030')
-        self.place = tk.StringVar(value='')
-        ttk.Label(left, textvariable=self.place, style='MainMuted.TLabel').pack(fill='x', pady=(6, 0))
-        bottom = ttk.Frame(left); bottom.pack(fill='x', pady=(6, 0))
-        self.scan_button = ttk.Button(bottom, text='Skanuj DAB+', command=self.scan)
-        self.scan_button.pack(side='left')
-        ttk.Button(bottom, text='Odtwórz', command=self.play_selected).pack(side='left', padx=6)
-        ttk.Button(bottom, text='Lokalizacja…', command=self.ask_home).pack(side='left')
-        ttk.Label(bottom, textvariable=self.status, style='MainMuted.TLabel').pack(side='left', padx=(6, 0))
 
         ttk.Label(right, textvariable=self.name, style='Title.TLabel').pack(anchor='w')
         ttk.Label(right, textvariable=self.subtitle, style='MainMuted.TLabel').pack(anchor='w', pady=(2, 8))
@@ -212,25 +213,17 @@ class View(ttk.Frame):
             self.tree.insert(fav_node, 'end', iid='fav|hint', text='Dodaj: ☆ Ulubiona', values=('', ''))
         if not dabs:
             self.tree.insert(dab_node, 'end', iid='dab|hint', text='Naciśnij „Skanuj DAB+”', values=('', ''))
-        self.place.set(f'FM w promieniu {FM_RANGE_KM} km od {position[0]:.2f}, {position[1]:.2f}' if position
-                       else 'Lokalizacja nie ustawiona: lista FM bez odległości (kliknij „Lokalizacja…”).')
+        import home_dialog
+        self.place.set(f'FM w promieniu {FM_RANGE_KM} km od: {home_dialog.describe()}' if position
+                       else 'Lokalizacja nie ustawiona: lista FM bez odległości (kliknij „Lokalizacja…” i wpisz miejscowość).')
         if selected:
             self.mark(selected)
         self.status.set(f'FM: {len(fm)} · DAB+: {len(dabs)} · ulubione: {len(self.favorites)}')
 
     def ask_home(self):
-        """Same question as Radio → Stacje: QTH locator or latitude, longitude."""
-        from tkinter import simpledialog, messagebox
-        value = simpledialog.askstring('Moja lokalizacja', 'Lokator QTH (np. KO02MD) albo szerokość, długość '
-                                       '(np. 52.23, 21.01).\nPuste pole usuwa lokalizację.', parent=self)
-        if value is None:
-            return
-        position = station_data.parse_position(value) if value.strip() else None
-        if value.strip() and position is None:
-            messagebox.showerror('Moja lokalizacja', 'Nie rozpoznano lokatora ani współrzędnych.', parent=self)
-            return
-        station_data.set_home(position)
-        self.fill()
+        """Same dialog as Radio → Stacje: place name, QTH locator or coordinates."""
+        import home_dialog
+        return home_dialog.ask(self, lambda position: self.fill())
 
     def mark(self, key):
         for iid, row in self.rows.items():
@@ -334,6 +327,7 @@ class View(ttk.Frame):
             state = self.engine.fm_state()
             if state and state.get('playing'):
                 self.engine.stop_fm()
+        self.text.set('')
         self.signal.set('Zatrzymano.')
         self.sync_buttons()
 
@@ -469,6 +463,7 @@ class View(ttk.Frame):
                     self.signal.set('FM nie gra: sprawdź odbiornik i status w widoku Radio.')
             elif not self.signal.get().startswith(('Zatrzymano', 'FM nie gra')):
                 self.signal.set('Zatrzymano.')
+                self.text.set('')
         self.sync_buttons()
         try:
             self.after(500, self.tick)
