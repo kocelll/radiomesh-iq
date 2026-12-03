@@ -312,7 +312,8 @@ def main():
     nav_buttons={}
     for key,text,action,pad in (('radio','Radio · KF / VHF / UHF',lambda:open_scanner('Radio'),0),
                                 ('mesh','Sieci / APRS',lambda:show_view('mesh'),6),
-                                ('aviation','Lotnictwo / mapa',lambda:open_aviation(),0)):
+                                ('aviation','Lotnictwo / mapa',lambda:open_aviation(),0),
+                                ('broadcast','Radio FM · DAB+',lambda:open_broadcast(),6)):
         nav_buttons[key]=ttk.Button(navigation,text=text,command=action);nav_buttons[key].pack(side='left',padx=pad)
     def mark_nav(key):
         for name,button in nav_buttons.items():
@@ -1173,9 +1174,10 @@ def main():
     scanner_windows={}
     sstv_window=[None]
     radiosonde_window=[None]
+    broadcast_window=[None]
     def receiver_available(kind):
         windows=[*scanner_windows.items(),('cw',cw_window[0]),('aviation',aviation_window[0]),
-                 ('radiosonde',radiosonde_window[0])]
+                 ('radiosonde',radiosonde_window[0]),('broadcast',broadcast_window[0])]
         sstv=sstv_window[0]
         if kind!='sstv' and sstv and sstv.rf_live and sstv.thread and sstv.thread.is_alive():
             return False
@@ -1230,7 +1232,8 @@ def main():
         if state['thread'] and state['thread'].is_alive():users.append('Sieci / APRS')
         names={'Radio':'Radio',None:'Skaner','KF':'Nasłuch KF','VHF':'Nasłuch VHF','UHF':'Nasłuch UHF'}
         others=[*((names.get(name,f'Nasłuch {name}'),win) for name,win in scanner_windows.items()),
-                ('Lotnictwo',aviation_window[0]),('Dekodery',cw_window[0]),('Radiosondy',radiosonde_window[0])]
+                ('Lotnictwo',aviation_window[0]),('Dekodery',cw_window[0]),('Radiosondy',radiosonde_window[0]),
+                ('Radio FM · DAB+',broadcast_window[0])]
         for label,win in others:
             if win and not win.closed and win.thread and win.thread.is_alive():users.append(label)
         sstv=sstv_window[0]
@@ -1238,11 +1241,16 @@ def main():
         return users
     def stop_all():
         if state['thread'] and state['thread'].is_alive() and not stop.is_set():stop_rx()
-        for win in [*scanner_windows.values(),aviation_window[0],cw_window[0],radiosonde_window[0],sstv_window[0]]:
+        for win in [*scanner_windows.values(),aviation_window[0],cw_window[0],radiosonde_window[0],sstv_window[0],broadcast_window[0]]:
             if win and not win.closed and win.thread and win.thread.is_alive():stop_window(win)
     def view_pulse():
         key=current_view[0]
         if key=='mesh':return None
+        if key=='broadcast':
+            hold=broadcast_window[0]
+            view=hold.view if hold else None
+            if view and view.current and view.playing():return 'ok',f"Radio FM · DAB+ · gra: {view.current['label']}"
+            return 'idle','Radio FM · DAB+ · wybierz stację'
         window=scanner_windows.get('Radio') if key=='radio' else aviation_window[0]
         if window is None or window.closed:return None
         name={'radio':'Radio','aviation':'Lotnictwo'}.get(key,key)
@@ -1261,7 +1269,7 @@ def main():
         """Start in one view stops the reception of another (one tuner) and starts again."""
         if receiver_available(kind):return True
         if kind!='main' and state['thread'] and state['thread'].is_alive() and not stop.is_set():stop_rx()
-        for name,win in [*scanner_windows.items(),('cw',cw_window[0]),('aviation',aviation_window[0]),('radiosonde',radiosonde_window[0])]:
+        for name,win in [*scanner_windows.items(),('cw',cw_window[0]),('aviation',aviation_window[0]),('radiosonde',radiosonde_window[0]),('broadcast',broadcast_window[0])]:
             if name!=kind and win and not win.closed and win.thread and win.thread.is_alive():stop_window(win)
         deadline=time.monotonic()+8
         def wait():
@@ -1270,11 +1278,12 @@ def main():
             else:messagebox.showinfo('Odbiornik','Nie udało się zwolnić odbiornika w innym widoku. Naciśnij tam Stop i spróbuj ponownie.')
         app.after(100,wait)
         return False
-    def open_scanner(profile=None):
+    def open_scanner(profile=None,show=True):
         from hf_scan_ui import Window
         window=scanner_windows.get(profile)
         if window and not window.closed:
-            if profile=='Radio':show_view('radio')
+            if profile=='Radio':
+                if show:show_view('radio')
             else:window.w.deiconify();window.w.lift();window.w.focus_force()
             return window
         host=None
@@ -1290,7 +1299,7 @@ def main():
         window.mesh_running=lambda:bool(state['thread'] and state['thread'].is_alive() and not stop.is_set())
         window.mesh_reason=lambda:headline.get()
         scanner_windows[profile]=window
-        if profile=='Radio':show_view('radio')
+        if profile=='Radio' and show:show_view('radio')
         return window
     def mesh_from_radio(kind):
         """Radio window → mesh / APRS decoding, which runs in this window: stop the other
@@ -1364,6 +1373,62 @@ def main():
         # Start in Lotnictwo takes the tuner from another view (it used to refuse to open).
         window.receiver_available=lambda:take_tuner('aviation',window.start)
         show_view('aviation')
+    class BroadcastHold:
+        """Radio FM · DAB+ in the tuner sharing: DAB+ and its scan hold the tuner (FM runs in Radio)."""
+        closed=False
+        def __init__(self,view):self.view=view
+        @property
+        def thread(self):return self if self.view.active() else None
+        def is_alive(self):return self.view.active()
+        def stop_scan(self):self.view.release()
+        def close(self):self.closed=True;self.view.release()
+    class BroadcastEngine:
+        """What the Radio FM · DAB+ view needs from the main window (UX53-r40)."""
+        def radio(self,create=False):
+            window=scanner_windows.get('Radio')
+            if (window is None or window.closed) and create:window=open_scanner('Radio',show=False)
+            return window if window and not window.closed else None
+        def play_fm(self,row):
+            radio=self.radio(True)
+            if radio.dab_active():radio.dab_panel.stop()
+            if take_tuner('Radio',lambda:radio.use_reference(row)):radio.use_reference(row)
+        def stop_fm(self):
+            radio=self.radio()
+            if radio and radio.thread and radio.thread.is_alive():radio.stop_rx()
+        def fm_state(self):
+            radio=self.radio()
+            if radio is None:return None
+            try:hz=float(radio.dial.get())
+            except (ValueError,tk.TclError):hz=0
+            playing=bool(radio.thread and radio.thread.is_alive() and not radio.stop.is_set() and radio.mode.get()=='WFM')
+            clean=lambda value:value.split(': ',1)[-1].strip().strip('—').strip()
+            return dict(playing=playing,hz=hz,rds_name=clean(radio.rds_name.get()),rds_text=clean(radio.rds_text.get()),
+                        level=radio.audio_status.get())
+        def free_tuner(self,then):
+            radio=self.radio()
+            if radio and radio.dab_active():radio.dab_panel.stop()
+            if take_tuner('broadcast',then):then()
+        def receiver(self):
+            radio=self.radio()
+            if radio is None:return dict(gain=None,ppm=0,index=0,device=None)
+            def number(key):
+                try:return float(radio.vars[key].get())
+                except (KeyError,ValueError,tk.TclError):return 0
+            return dict(gain=number('gain') or None,ppm=int(number('ppm')),index=int(number('index')),
+                        device=radio.output_devices.get(radio.output.get()))
+        def set_volume(self,value):
+            radio=self.radio()
+            if radio:radio.volume.set(value)
+    def open_broadcast():
+        """Radio FM · DAB+ (UX53-r40): its own view for broadcast radio."""
+        if broadcast_window[0] is not None:show_view('broadcast');return broadcast_window[0].view
+        from embedded_view import Host
+        import broadcast_ui
+        host=Host(frame);view_hosts['broadcast']=host;host.title('RadioMesh IQ — Radio FM · DAB+')
+        view=broadcast_ui.View(host,BroadcastEngine());view.pack(fill='both',expand=True)
+        broadcast_window[0]=BroadcastHold(view)
+        show_view('broadcast')
+        return view
     cw_window=[None]
     def open_cw():
         from cw_ui import Window
@@ -2584,6 +2649,7 @@ def main():
         if cw_window[0] and not cw_window[0].closed:cw_window[0].close()
         if sstv_window[0] and not sstv_window[0].closed:sstv_window[0].close()
         if radiosonde_window[0] and not radiosonde_window[0].closed:radiosonde_window[0].close()
+        if broadcast_window[0]:broadcast_window[0].close()
         app.destroy()
     from preferences import Preferences,map_view
     show_hints=tk.BooleanVar(value=False)

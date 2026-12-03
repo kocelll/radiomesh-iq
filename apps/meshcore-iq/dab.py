@@ -66,7 +66,7 @@ def found():
     return {b: v for b, v in value.items() if b in BLOCKS and isinstance(v, dict)} if isinstance(value, dict) else {}
 
 
-def remember(block, label, count):
+def remember(block, label, count, rows=None):
     import preferences
     target = preferences.path()
     try:
@@ -77,7 +77,14 @@ def remember(block, label, count):
             data = {}
         known = data.get(PREF_KEY) if isinstance(data.get(PREF_KEY), dict) else {}
         if count:
-            known[block] = dict(label=str(label or '').strip(), services=int(count), time=int(time.time()))
+            entry = dict(label=str(label or '').strip(), services=int(count), time=int(time.time()))
+            # UX53-r40: the station names too, for the Radio FM · DAB+ list (no need to tune first).
+            stations = [dict(sid=str(r['sid']), label=str(r.get('label') or r['sid'])[:40]) for r in rows or ()][:80]
+            if not stations and isinstance(known.get(block), dict):
+                stations = known[block].get('stations') or []
+            if stations:
+                entry['stations'] = stations
+            known[block] = entry
         else:
             known.pop(block, None)
         data[PREF_KEY] = known
@@ -87,6 +94,13 @@ def remember(block, label, count):
         temporary.replace(target)
     except OSError:
         pass
+
+
+def stations(block):
+    """Stations remembered for one multiplex: [{'sid', 'label'}] (UX53-r40)."""
+    value = found().get(block) or {}
+    rows = value.get('stations') if isinstance(value.get('stations'), list) else []
+    return [r for r in rows if isinstance(r, dict) and r.get('sid')]
 
 
 def _prefs():
@@ -341,6 +355,6 @@ def scan(blocks, on_block, stop, gain=None, ppm=0, index=0, seconds=SCAN_SECONDS
         if error and 'zajęty' in error[0]:
             raise RuntimeError(error[0])
         result[block] = (label, rows)
-        remember(block, label, len(rows))
+        remember(block, label, len(rows), rows)
         on_block(block, label, rows)
     return result

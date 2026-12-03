@@ -139,7 +139,7 @@ class Panel(ttk.LabelFrame):
             else:
                 self.table.insert('', 'end', iid=row['sid'], values=values)
         if rows and len(rows) != len(self.rows):
-            dab.remember(self.block, info['label'], len(rows))
+            dab.remember(self.block, info['label'], len(rows), rows)
             if hasattr(self.host, 'band_tree'):
                 self.host.band_tree.refresh_dab()
         self.rows = rows
