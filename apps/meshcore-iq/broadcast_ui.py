@@ -78,14 +78,44 @@ def fm_list(position=None, limit_km=FM_RANGE_KM):
     return rows
 
 
-def dab_list():
-    order = list(dab.BLOCKS)
-    rows = []
-    for block, info in sorted(dab.found().items(), key=lambda item: order.index(item[0])):
-        for station in dab.stations(block):
-            rows.append(dict(key=dab_key(block, station['sid']), kind='dab', block=block, sid=station['sid'],
-                             label=station['label'], mux=info.get('label') or 'multipleks'))
+def mux_key(block, mux=''):
+    return f'mux:{block}:{mux}'
+
+
+def mux_list(position=None, limit_km=FM_RANGE_KM):
+    """DAB+ multiplexes (UX53-r42): transmitters from the UKE permit list near the home position
+    (nearest transmitter per block, sorted by distance), plus blocks found by a scan. Each has
+    'stations' — the names remembered after tuning or scanning that block."""
+    best = {}
+    for t in station_data.dab_transmitters().get('items', []):
+        km = station_data.distance_km(position, (t['lat'], t['lon'])) if position else None
+        if position and (km is None or km > limit_km):
+            continue
+        # with a position one multiplex per block (the nearest); without, every multiplex once
+        group = t['block'] if position else (t['block'], t['mux'])
+        old = best.get(group)
+        if old is None or (km is not None and km < (old['km'] if old['km'] is not None else 1e9)):
+            best[group] = dict(key=mux_key(t['block'], t['mux']), kind='mux', block=t['block'], mux=t['mux'],
+                               label=f"{t['mux']} · {t['block']}", place=t['name'], km=km, erp=t['erp'])
+    blocks = {row['block'] for row in best.values()}
+    for block, info in dab.found().items():
+        if block not in blocks:
+            name = info.get('label') or 'multipleks'
+            best[block] = dict(key=mux_key(block, name), kind='mux', block=block, mux=name,
+                               label=f'{name} · {block}', place='znaleziony skanem', km=None, erp=None)
+    rows = list(best.values())
+    rows.sort(key=lambda r: (r['km'] is None, r['km'] or 0, r['mux'], r['block']))
+    for row in rows:
+        known = dab.found().get(row['block']) or {}
+        row['stations'] = [dict(key=dab_key(row['block'], s['sid']), kind='dab', block=row['block'], sid=s['sid'],
+                                label=s['label'], mux=known.get('label') or row['mux'])
+                           for s in dab.stations(row['block'])]
     return rows
+
+
+def dab_list(position=None):
+    """All DAB+ stations under the listed multiplexes (flat)."""
+    return [s for m in mux_list(position) for s in m['stations']]
 
 
 def where(row):
@@ -95,10 +125,18 @@ def where(row):
 
 
 def detail(row):
-    if row['kind'] == 'fm':
+    if row['kind'] in ('fm', 'mux'):
         km = f" · {row['km']:.0f} km" if row.get('km') is not None else ''
         return f"{row.get('place', '')}{km}"
     return row.get('mux', '')
+
+
+def matches(row, query):
+    if not query:
+        return True
+    import home_dialog
+    text = home_dialog.fold(' '.join(str(row.get(k) or '') for k in ('label', 'place', 'mux', 'block')))
+    return all(part in text for part in home_dialog.fold(query).split())
 
 
 def fm_row_for_radio(row):
@@ -133,8 +171,11 @@ class View(ttk.Frame):
         self.text = tk.StringVar(value='')
         self.signal = tk.StringVar(value='')
         self.place = tk.StringVar(value='')
+        self.query = tk.StringVar(value='')
+        self.muxes = []
         self.build()
         self.fill()
+        self.query.trace_add('write', lambda *a: self.after_idle(self.fill))
         self.volume.trace_add('write', lambda *a: self.volume_changed())
         self.after(400, self.tick)
 
@@ -155,6 +196,10 @@ class View(ttk.Frame):
         ttk.Button(top, text='Lokalizacja…', command=self.ask_home).pack(side='left')
         ttk.Label(top, textvariable=self.status, style='MainMuted.TLabel').pack(side='left', padx=(8, 0))
         ttk.Label(left, textvariable=self.place, style='MainMuted.TLabel').pack(fill='x', pady=(0, 4))
+        search = ttk.Frame(left); search.pack(fill='x', pady=(0, 4))
+        ttk.Label(search, text='Szukaj:').pack(side='left')
+        ttk.Entry(search, textvariable=self.query).pack(side='left', fill='x', expand=True, padx=4)
+        ttk.Button(search, text='×', width=2, command=lambda: self.query.set('')).pack(side='left')
         table = ttk.Frame(left); table.pack(fill='both', expand=True)
         self.tree = ttk.Treeview(table, columns=('where', 'detail'), show='tree headings', selectmode='browse', height=16)
         self.tree.heading('#0', text='Stacja', anchor='w')
@@ -199,26 +244,47 @@ class View(ttk.Frame):
         self.tree.delete(*self.tree.get_children())
         self.rows = {}
         position = station_data.home()
-        fm = fm_list(position)
-        dabs = dab_list()
-        fav_node = self.tree.insert('', 'end', iid='fav', text=f'★ Ulubione ({len(self.favorites)})', open=True)
-        fm_node = self.tree.insert('', 'end', iid='fm', text=f'FM ({len(fm)})', open=bool(position))
-        dab_node = self.tree.insert('', 'end', iid='dab', text=f'DAB+ ({len(dabs)})', open=True)
-        for node, rows in ((fav_node, self.favorites), (fm_node, fm), (dab_node, dabs)):
+        query = self.query.get().strip()
+        fm = [r for r in fm_list(position) if matches(r, query)]
+        muxes = []
+        for m in mux_list(position):
+            stations = [s for s in m['stations'] if matches(s, query)]
+            if stations or matches(m, query):
+                muxes.append(dict(m, stations=stations if query and not matches(m, query) else m['stations']))
+        self.muxes = muxes
+        favorites = [r for r in self.favorites if matches(r, query)]
+        fav_node = self.tree.insert('', 'end', iid='fav', text=f'★ Ulubione ({len(favorites)})', open=True)
+        fm_node = self.tree.insert('', 'end', iid='fm', text=f'FM ({len(fm)})', open=bool(position or query))
+        count = sum(len(m['stations']) for m in muxes)
+        dab_node = self.tree.insert('', 'end', iid='dab', text=f'DAB+ ({len(muxes)} multipleksów, {count} stacji)', open=True)
+        for node, rows in ((fav_node, favorites), (fm_node, fm)):
             for row in rows:
                 iid = f'{node}|{row["key"]}'
                 self.tree.insert(node, 'end', iid=iid, text=row['label'], values=(where(row), detail(row)))
                 self.rows[iid] = row
-        if not self.favorites:
-            self.tree.insert(fav_node, 'end', iid='fav|hint', text='Dodaj: ☆ Ulubiona', values=('', ''))
-        if not dabs:
-            self.tree.insert(dab_node, 'end', iid='dab|hint', text='Naciśnij „Skanuj DAB+”', values=('', ''))
+        playing_block = self.current.get('block') if self.current else None
+        for m in muxes:
+            node = f'dab|{m["key"]}'
+            self.tree.insert(dab_node, 'end', iid=node, text=m['label'], values=(where(m), detail(m)),
+                             open=bool(query) or m['block'] == playing_block or len(muxes) <= 3)
+            self.rows[node] = m
+            for s in m['stations']:
+                iid = f'{node}|{s["key"]}'
+                self.tree.insert(node, 'end', iid=iid, text=s['label'], values=(where(s), s.get('mux', '')))
+                self.rows[iid] = s
+            if not m['stations']:
+                self.tree.insert(node, 'end', iid=f'{node}|hint', text='Dwuklik na multipleksie: stacje pojawią się po dostrojeniu',
+                                 values=('', ''))
+        if not favorites:
+            self.tree.insert(fav_node, 'end', iid='fav|hint', text='Dodaj: ☆ Ulubiona' if not query else 'brak', values=('', ''))
+        if not muxes:
+            self.tree.insert(dab_node, 'end', iid='dab|hint', text='brak' if query else 'Naciśnij „Skanuj DAB+”', values=('', ''))
         import home_dialog
-        self.place.set(f'FM w promieniu {FM_RANGE_KM} km od: {home_dialog.describe()}' if position
-                       else 'Lokalizacja nie ustawiona: lista FM bez odległości (kliknij „Lokalizacja…” i wpisz miejscowość).')
+        self.place.set(f'FM i DAB+ w promieniu {FM_RANGE_KM} km od: {home_dialog.describe()}' if position
+                       else 'Lokalizacja nie ustawiona: listy bez odległości (kliknij „Lokalizacja…” i wpisz miejscowość).')
         if selected:
             self.mark(selected)
-        self.status.set(f'FM: {len(fm)} · DAB+: {len(dabs)} · ulubione: {len(self.favorites)}')
+        self.status.set(f'FM: {len(fm)} · DAB+: {len(muxes)} mux / {count} stacji · ulubione: {len(favorites)}')
 
     def ask_home(self):
         """Same dialog as Radio → Stacje: place name, QTH locator or coordinates."""
@@ -265,6 +331,16 @@ class View(ttk.Frame):
             self.close_session()
             self.engine.set_volume(self.volume.get())
             self.engine.play_fm(fm_row_for_radio(row))
+        elif row['kind'] == 'mux':
+            # A multiplex: tune its block; the last (or first) station plays when the list arrives.
+            self.subtitle.set(f"{where(row)} · {detail(row)} · {dab.BLOCKS[row['block']] / 1000:.3f} MHz".replace('.', ','))
+            self.text.set('Pobieram listę stacji multipleksu…')
+            if self.session and self.session.block == row['block'] and self.session.alive() and self.session.mux:
+                self.pending_sid = '*'
+                self.event('mux', self.session.mux)
+            else:
+                self.pending_sid = '*'
+                self.engine.free_tuner(lambda: self.open_block(row['block']))
         else:
             self.subtitle.set(f"{where(row)} · {row.get('mux', '')} · {dab.BLOCKS[row['block']] / 1000:.3f} MHz".replace('.', ','))
             if self.session and self.session.block == row['block'] and self.session.alive():
@@ -303,7 +379,7 @@ class View(ttk.Frame):
     def playing(self):
         if self.current is None:
             return False
-        if self.current['kind'] == 'dab':
+        if self.current['kind'] in ('dab', 'mux'):
             return self.session is not None
         state = self.engine.fm_state()
         return bool(state and state.get('playing') and round(state.get('hz') or 0) == self.current['hz'])
@@ -400,13 +476,17 @@ class View(ttk.Frame):
         self.scanning = True
         self.scan_stop = threading.Event()
         self.scan_button.configure(text='Przerwij skan')
-        self.status.set('Skan DAB+: blok po bloku, ok. 8 s na blok…')
+        # With a home position only the blocks of nearby multiplexes (much faster than all 38).
+        position = station_data.home()
+        near = [m['block'] for m in mux_list(position)] if position else []
+        blocks = [b for b in dab.BLOCKS if b in near] or list(dab.BLOCKS)
+        self.status.set(f'Skan DAB+: {len(blocks)} bloków ({", ".join(blocks) if len(blocks) <= 8 else "całe pasmo III"}), ok. 8 s na blok…')
         settings = self.engine.receiver()
         stop = self.scan_stop
 
         def run():
             try:
-                dab.scan(list(dab.BLOCKS), lambda b, label, rows: self.events.put(('scanned', (b, label, rows))), stop,
+                dab.scan(blocks, lambda b, label, rows: self.events.put(('scanned', (b, label, rows))), stop,
                          gain=settings.get('gain'), ppm=settings.get('ppm', 0), index=settings.get('index', 0))
                 self.events.put(('scan-done', None))
             except Exception as error:
@@ -474,8 +554,24 @@ class View(ttk.Frame):
         if kind == 'mux' and self.session:
             info = dab.ensemble(value)
             rows = dab.services(value)
+            block = self.session.block
             if rows:
-                dab.remember(self.session.block, info['label'], len(rows), rows)
+                before = [s['sid'] for s in dab.stations(block)]
+                dab.remember(block, info['label'], len(rows), rows)
+                if [s['sid'] for s in dab.stations(block)] != before:
+                    self.fill()                         # the multiplex now shows its stations
+            if self.pending_sid == '*' and rows:
+                # a multiplex was chosen: play the station heard last there, else the first one
+                last = dab.last(block)
+                pick = next((r for r in rows if r['sid'] == last), rows[0])
+                station = dict(key=dab_key(block, pick['sid']), kind='dab', block=block, sid=pick['sid'],
+                               label=pick['label'], mux=info['label'] or (self.current or {}).get('mux', ''))
+                self.current = station
+                self.current_iid = next((i for i, r in self.rows.items() if r['key'] == station['key'] and i.startswith('dab|')), None)
+                self.name.set(station['label']); self.text.set('')
+                self.mark(station['key'])
+                self.pending_sid = pick['sid']
+                _save(**{LAST_KEY: station})
             if self.pending_sid and any(r['sid'] == self.pending_sid for r in rows):
                 sid, self.pending_sid = self.pending_sid, None
                 self.session.volume = self.volume.get() / 100

@@ -55,5 +55,9 @@ zewnętrznych i danych są podane poniżej.
   tych serwisów; zmiany zgłaszaj na ich stronach.
 • Stacje radiowe UKF — wykaz rezerwacji częstotliwości 87,5–108 MHz
   Urzędu Komunikacji Elektronicznej (BIP UKE), informacja publiczna.
+• Nadajniki DAB+ (multipleks, blok, położenie) — wykaz pozwoleń radiowych
+  dla stacji radiofonicznych DAB, BIP UKE (stan 26.11.2026), informacja publiczna.
+• Wyszukiwanie miejscowości („Lokalizacja…”) — OpenStreetMap Nominatim,
+  © współtwórcy OpenStreetMap (ODbL); zapytanie tylko po kliknięciu „Szukaj”.
 • Częstotliwości kolejowe — transportszynowy.pl; kanały morskie — plan ITU
   (dodatek 18 Regulaminu radiokomunikacyjnego); CB — plan CEPT.

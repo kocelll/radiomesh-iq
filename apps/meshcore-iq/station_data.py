@@ -153,6 +153,41 @@ def from_uke(text):
     return sorted(out, key=lambda r: (r['hz'], r['place']))
 
 
+UKE_DAB = 'https://bip.uke.gov.pl/pozwolenia-radiowe/wykaz-pozwolen-radiowych-tresci/stacje-radiofoniczne,4.html'
+
+
+def mux_name(name):
+    """'MUXR-ExpWARSZAWA' -> 'MUX eksperymentalny Warszawa'; other names as they are."""
+    name = (name or '').strip()
+    if name.upper().startswith('MUXR-EXP'):
+        return 'MUX eksperymentalny ' + name[8:].strip().title()
+    return name
+
+
+def from_uke_dab(text):
+    """UKE list of DAB+ transmitter permits (pozwolenia_dab_r_*.csv) -> transmitters (UX53-r42)."""
+    rows = list(csv.reader(io.StringIO(text), delimiter=';'))
+    head = rows[0]
+    col = {name: index for index, name in enumerate(head)}
+    out = []
+    for row in rows[1:]:
+        if len(row) < len(head) - 40 or 'cofni' in row[col['Status']].casefold():
+            continue
+        block = row[col['Kanał/blok częstotliwościowy']].strip().upper()
+        try:
+            erp = float(row[col['ERP[kW]']].replace(',', '.') or 0)
+        except ValueError:
+            erp = 0.0
+        lat, lon = dms(row[col['Sz.geogr. (WGS84)']]), dms(row[col['Dł.geogr. (WGS84)']])
+        if not re.fullmatch(r'\d{1,2}[A-N]', block) or lat is None or lon is None:
+            continue
+        out.append(dict(block=block, mux=mux_name(row[col['Nazwa multipleksu']]), operator=clean(row[col['Wnioskodawca']]),
+                        name=row[col['Nazwa stacji']].strip(), place=row[col['Lokalizacja stacji']].strip(),
+                        region=row[col['Województwo']].strip().title(), lat=lat, lon=lon, erp=erp,
+                        experimental='eksperym' in row[col['Status']].casefold()))
+    return sorted(out, key=lambda r: (r['mux'], r['block'], r['name']))
+
+
 # --- home location and distance ------------------------------------------------------------------------------
 def locator_position(text):
     """Maidenhead locator (4 or 6 characters) -> centre (lat, lon), or None."""
@@ -327,6 +362,15 @@ def _repeater_rows():
                          step='12,5 kHz', filter_hz=12500, lat=r.get('lat'), lon=r.get('lon'), digital=not analog,
                          callsign=r['call']))
     return rows
+
+
+def dab_transmitters():
+    if 'dab' not in _cache:
+        try:
+            _cache['dab'] = json.loads(Path(bundled('dab-pl.json')).read_text(encoding='utf-8'))
+        except (OSError, ValueError):
+            _cache['dab'] = dict(date='', items=[])
+    return _cache['dab']
 
 
 def fm_rows():

@@ -1,4 +1,4 @@
-RadioMesh IQ v46.1 beta UX53 — wydanie UX53-r41
+RadioMesh IQ v46.1 beta UX53 — wydanie UX53-r42
 Pierwsze uruchomienie
 
 1. Windows x64: rozpakuj paczkę i uruchom RadioMesh-IQ.exe. Jeśli używasz
@@ -160,7 +160,8 @@ Start świeci podczas odbioru; bez odbioru jest zwykły, a Stop szary.
 Radio FM · DAB+ (przycisk u góry): jedna lista stacji FM i DAB+, ★ ulubione
 na górze. Dwuklik gra stację, ◀◀ ▶▶ przełączają w tej samej grupie, ▶/■ start
 i stop. FM gra z RDS (nadajniki do 100 km od lokalizacji – „Lokalizacja…”),
-DAB+ z tekstem DLS i slajdem; stacje DAB+ dodaje „Skanuj DAB+”.
+DAB+ z tekstem DLS i slajdem; multipleksy DAB+ do 100 km (wykaz UKE),
+stacje po dostrojeniu lub „Skanuj DAB+” (tylko pobliskie bloki). „Szukaj” filtruje listę.
 Aktualizacje: raz dziennie program pyta GitHub o nowe wydanie. Gdy jest,
 pod przyciskami widoków pojawia się pasek z „Pobierz” (strona wydania).
 Nic nie instaluje się samo. Wyłączysz to w „Więcej ▾”.
