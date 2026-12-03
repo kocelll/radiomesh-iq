@@ -1182,7 +1182,11 @@ def main():
         if kind!='sstv' and sstv and sstv.rf_live and sstv.thread and sstv.thread.is_alive():
             return False
         if kind!='main' and state['thread'] and state['thread'].is_alive():return False
-        return not any(name!=kind and win and win.thread and win.thread.is_alive() for name,win in windows)
+        return not any(name!=kind and holds_tuner(win) for name,win in windows)
+    def holds_tuner(win):
+        """Running and using the receiver (UX53-r43: internet aircraft data does not)."""
+        return bool(win and not getattr(win,'closed',False) and win.thread and win.thread.is_alive()
+                    and getattr(win,'uses_tuner',lambda:True)())
     view_hosts={};mesh_packing={}
     view_titles={'mesh':app.title()}
     def show_view(key):
@@ -1235,7 +1239,7 @@ def main():
                 ('Lotnictwo',aviation_window[0]),('Dekodery',cw_window[0]),('Radiosondy',radiosonde_window[0]),
                 ('Radio FM · DAB+',broadcast_window[0])]
         for label,win in others:
-            if win and not win.closed and win.thread and win.thread.is_alive():users.append(label)
+            if holds_tuner(win):users.append(label)
         sstv=sstv_window[0]
         if sstv and not sstv.closed and sstv.rf_live and sstv.thread and sstv.thread.is_alive():users.append('SSTV')
         return users
@@ -1270,7 +1274,7 @@ def main():
         if receiver_available(kind):return True
         if kind!='main' and state['thread'] and state['thread'].is_alive() and not stop.is_set():stop_rx()
         for name,win in [*scanner_windows.items(),('cw',cw_window[0]),('aviation',aviation_window[0]),('radiosonde',radiosonde_window[0]),('broadcast',broadcast_window[0])]:
-            if name!=kind and win and not win.closed and win.thread and win.thread.is_alive():stop_window(win)
+            if name!=kind and holds_tuner(win):stop_window(win)
         deadline=time.monotonic()+8
         def wait():
             if receiver_available(kind):retry();return

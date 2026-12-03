@@ -169,6 +169,7 @@ class Window:
         self.status=tk.StringVar(value='Gotowy · przeciągnij mapę, kółko zmienia skalę.')
         self.status_label=ttk.Label(f,textvariable=self.status,wraplength=1100);self.status_label.pack(anchor='w',pady=5)
         pane=ttk.Panedwindow(f,orient='vertical');pane.pack(fill='both',expand=True);self.pane=pane
+        pane.bind('<Configure>',lambda e:self.w.after_idle(self.keep_table_rows) if hasattr(self,'tableframe') else None,add='+')
         attribution_label=ttk.Label(f,textvariable=self.attribution,wraplength=1100)
         attribution_label.pack(side='bottom',anchor='w',before=pane)
         from spectrum import Spectrum
@@ -455,6 +456,25 @@ class Window:
                 minimums=(min(max(0,height-reserve),controls_height+(120 if self.expanded else 160)),)
         self.layout.apply(key,defaults,minimums=minimums,maximums=maximums,
                           required_minimums=required_minimums)
+        if table:self.keep_table_rows()
+    def keep_table_rows(self,rows=3):
+        """UX53-r43: the aircraft table under the map keeps room for a few rows (it used to be
+        squeezed to its heading on a 1080p screen with large fonts)."""
+        import tkinter as tk
+        from tkinter import ttk
+        try:
+            panes=[str(p) for p in self.pane.panes()]
+            if str(self.bottom) not in panes or panes.index(str(self.bottom))==0:return
+            index=panes.index(str(self.bottom))-1
+            height=self.pane.winfo_height()
+            if height<=100:return
+            row=int(ttk.Style(self.w).lookup(str(self.table.cget('style')) or 'Treeview','rowheight') or 0) or 20
+            chrome=sum(w.winfo_reqheight() for w in self.bottom.pack_slaves() if w is not self.tableframe)
+            need=chrome+row*(rows+1)+22                     # bar (+ filters), heading, rows, scroll bar
+            floor=(self.pane.sashpos(index-1) if index else 0)+120   # the map keeps at least 120 px
+            limit=max(floor,height-need)
+            if self.pane.sashpos(index)>limit:self.pane.sashpos(index,limit)
+        except tk.TclError:pass
     def arrange_panes(self):
         if hasattr(self,'layout'):self.layout.capture()
         if self.mode.get() in MESSAGE_MODES:
@@ -891,6 +911,11 @@ class Window:
             self.selected=None
             self.follow_aircraft.set(False)
             self.card.set('Wybierz samolot na mapie lub w tabeli, aby zobaczyć szczegóły.')
+    def uses_tuner(self):
+        """UX53-r43: internet aircraft sources (ADSB.lol, ADSB.fi, OGN, aircraft.json) do not use the
+        receiver, so other views may start while they run (and do not stop them)."""
+        source=getattr(self,'running_source',None) or self.source.get()
+        return not str(source).startswith('Sieć')
     def run(self,fn):
         from tkinter import messagebox
         if self.thread and self.thread.is_alive():messagebox.showinfo('Odbiór','Najpierw zatrzymaj odbiór.',parent=self.w);return

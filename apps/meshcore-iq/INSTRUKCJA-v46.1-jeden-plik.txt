@@ -1,4 +1,4 @@
-RadioMesh IQ v46.1 beta UX53 — wydanie UX53-r42
+RadioMesh IQ v46.1 beta UX53 — wydanie UX53-r43
 Pierwsze uruchomienie
 
 1. Windows x64: rozpakuj paczkę i uruchom RadioMesh-IQ.exe. Jeśli używasz

@@ -13,7 +13,7 @@ import time
 import tkinter as tk
 from tkinter import ttk
 
-REVISION = 42                       # bump with every UX53 release
+REVISION = 43                       # bump with every UX53 release
 REPO = 'kocelll/radiomesh-iq'
 API = f'https://api.github.com/repos/{REPO}/releases/latest'
 PAGE = f'https://github.com/{REPO}/releases/latest'
