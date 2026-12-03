@@ -1,0 +1,11 @@
+﻿RTL-SDR V4 — lokalna próba odbioru 09.10.2026
+MeshCore / pojedynczy preset Switzerland
+RF 869618000 Hz; SF8; BW 62500 Hz; wyjście I/Q 250000 Hz.
+Przesunięcie I/Q 0 Hz; PPM 0; zamiana I/Q wyłączona; Bias-Tee OFF.
+Sprawdzone ustawienie startowe: gain 10 dB; próg ponad szum 4 dB.
+Próba 90 s: 11 fragmentów, 8 rozpoznań, 4 verified, 3 odczytane wiadomości tekstowe; 0 pominięć kolejki.
+Gain 20 i 28 dB: w poprzedzających próbach po 90 s nie było pakietów verified.
+Próby w kolejnych oknach czasu, nie na identycznym nagraniu: wynik nie dowodzi, że sam gain był jedyną przyczyną.
+To punkt startowy dla tego stanowiska i tej sieci, nie uniwersalne ustawienie RTL.
+Nasłuch testowy zakończony i USB zwolnione. Test nie zmieniał ustawień otwartego okna aplikacji.
+Nagrania lokalne: releases/diagnostics/rtl-tuning-20261009-143356; nie dołączać do publicznych paczek.

@@ -1,0 +1,59 @@
+RadioMesh IQ — licencje składników
+
+Kod RadioMesh IQ w tym wydaniu, w tym własne dekodery LoRa C++, RDS i ACARS,
+jest udostępniany na licencji MIT w LICENSE.txt. Licencje składników
+zewnętrznych i danych są podane poniżej.
+
+• VDL2 korzysta z osobnego programu dumpvdl2 2.7.0 (GPL-3.0-or-later)
+  z biblioteką libacars 2.2.1 (MIT). Źródła, licencje i skrypty budowy są
+  w vdl2-helper. Paczka Windows zawiera również źródła i licencje DLL
+  dołączonych do dekodera w katalogu vdl2.
+  https://github.com/szpajder/dumpvdl2
+
+• JS8 korzysta z osobnego pomocnika opartego na JS8Call (GPL-3.0-or-later).
+  https://github.com/js8call/js8call
+• Olivia korzysta z osobnego pomocnika opartego na olivia-modem/fldigi
+  (GPL-3.0-or-later). Źródła i COPYING są w olivia-helper.
+  https://github.com/jfrancis42/olivia-modem/tree/cb5abba
+• WSPR korzysta z dołączonego wsprd z WSJT-X 3.0.2 (GPL v3) i FFTW 3.3.10 (GPL). Autorzy, licencje i instrukcja budowy są w wspr-helper oraz obok wsprd w paczce Windows. Źródła dla paczki Windows są w KOD-ZRODLOWY.zip.
+  https://wsjtx.github.io/wsjtx/downloads.html
+• FT8 i FT4 — ft8_lib, MIT. KISS FFT — BSD-3-Clause.
+  Teksty licencji są w ft8/source/LICENSE i ft8/source/fft/COPYING.
+• Monocypher — w tym wydaniu BSD-2-Clause. Tekst licencji jest w źródłach
+  native-src/third_party/monocypher/LICENCE.md.
+• Qt Core — LGPL-3.0 (wybrana opcja). W Windows paczka używa dynamicznie
+  ładowanego Qt Core 6.8.3. Dokładne źródła Qt:
+  https://download.qt.io/archive/qt/6.8/6.8.3/submodules/qtbase-everywhere-src-6.8.3.tar.xz
+  Możesz debugować i wymieniać biblioteki LGPL. Aby użyć zgodnej kompilacji
+  Qt, umieść radiomesh_mesh_protocols.dll oraz zgodne biblioteki Qt i MinGW
+  w katalogu native-protocols obok EXE. Alternatywnie ustaw
+  RADIOMESH_MESH_PROTOCOLS na ścieżkę do własnej biblioteki dekodera.
+  Na Linuksie i macOS program buduje dekoder z Qt zainstalowanym w systemie.
+• RTL-SDR Blog 1.4.0 — GNU GPL v2. Narzędzia rtl_sdr i rtl_biast działają
+  jako osobne procesy. Windows zawiera narzędzia oraz archiwum źródeł
+  rtl-sdr/source-V1.4.0.zip z COPYING.
+  https://github.com/rtlsdrblog/rtl-sdr-blog/tree/V1.4.0
+• Windows: dołączone środowisko Python, Tcl/Tk, NumPy, SciPy, sounddevice,
+  PortAudio, cryptography i biblioteki wykonawcze mają własne warunki.
+  Teksty licencji składników Windows są w katalogu licenses.
+  Jeśli system wymaga bibliotek uruchomieniowych Microsoft, obowiązują
+  ich warunki. Interfejs do SDRplay korzysta z osobno instalowanego API
+  producenta.
+• DAB+ korzysta z osobnego programu welle-cli z projektu welle.io 2.7
+  (GPL-2.0-or-later) z dekoderami FAAD2 (GPL-2.0-or-later), mpg123
+  (LGPL-2.1) i biblioteką LAME (LGPL). Katalog dab w paczce Windows zawiera
+  teksty licencji, źródła i zmiany RadioMesh (apps/meshcore-iq/dab-helper).
+  https://github.com/AlbrechtL/welle.io
+• Natural Earth — dane mapy offline w domenie publicznej.
+  OpenStreetMap — dane na ODbL. Katalog regionów MeshCore — CC0.
+  Dane lotnicze podlegają warunkom wybranego dostawcy.
+• Mapa offline do pobrania — Protomaps Basemap, dane © OpenStreetMap (ODbL).
+  https://protomaps.com · https://www.openstreetmap.org/copyright
+• Przemienniki krótkofalarskie — bazy przemienniki.eu (Wojtek SQ8W) i
+  przemienniki.net (zespół związany z PZK), kopia codzienna
+  github.com/przemienniki/baza-przemiennikow (Adam SP5GOF). Dane należą do
+  tych serwisów; zmiany zgłaszaj na ich stronach.
+• Stacje radiowe UKF — wykaz rezerwacji częstotliwości 87,5–108 MHz
+  Urzędu Komunikacji Elektronicznej (BIP UKE), informacja publiczna.
+• Częstotliwości kolejowe — transportszynowy.pl; kanały morskie — plan ITU
+  (dodatek 18 Regulaminu radiokomunikacyjnego); CB — plan CEPT.

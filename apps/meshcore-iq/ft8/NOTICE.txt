@@ -1,0 +1,6 @@
+FT8 receive decoder: ft8_lib, Karlis Goba YL3JG.
+Source: https://github.com/kgoba/ft8_lib
+Commit: 9fec6ca39886edbf96f4f5e71edc76da5074e871
+License MIT: source/LICENSE. KISS FFT copyright/licensing in source/fft headers.
+RadioMesh builds demo/decode_ft8 only, with explicit stpcpy prototype in radiomesh-compat.h; decoder output quality is a sync score, not calibrated SNR.
+This is not WSJT-X and does not include radio transmission.

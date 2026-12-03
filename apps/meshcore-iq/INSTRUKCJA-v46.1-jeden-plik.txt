@@ -1,0 +1,216 @@
+RadioMesh IQ v46.1 beta UX53 — wydanie UX53-r39
+Pierwsze uruchomienie
+
+1. Windows x64: rozpakuj paczkę i uruchom RadioMesh-IQ.exe. Jeśli używasz
+   RTL-SDR, sprawdź sterownik WinUSB. Pierwszy start nowej wersji: kilka s.
+   Linux: z rozpakowanego katalogu uruchom sh Uruchom-Linux.sh.
+   macOS: uruchom sh Uruchom-macOS.command. Obie paczki zawierają źródła.
+   Wymagania, polecenia instalacji i FT8 opisano w pełnej instrukcji.
+2. Podłącz odbiornik i antenę. Zamknij inne programy zajmujące tuner.
+   Bias-Tee włączaj wyłącznie dla sprzętu, który wymaga tego zasilania.
+3. Wybierz właściwy moduł, ustaw źródło i kliknij Start. Przed użyciem
+   tego samego odbiornika w innym oknie naciśnij Stop.
+
+Co gdzie znaleźć
+
+Radio · KF / VHF / UHF. Jedno okno: słuchaj, skanuj i dekoduj. Po lewej
+„Pasma”: Krótkofalarskie (160 m – 70 cm, podział na CW / Cyfrowe / SSB
+według bandplanu IARU R1 i częstotliwości FT8, WSPR, PSK31…), Radiofonia,
+Lotnictwo, Inne. Kliknięcie segmentu stroi i ustawia tryb. „Słuchaj /
+Skanuj” wybiera, co robi Start; „Dekoduj …” przekazuje odbiór do dekodera.
+„Stacje” obok „Pasma”: katalog z podziałem na grupy i pole Szukaj
+(nazwa, emisja, MHz). „Sieci mesh i APRS” (MeshCore, Meshtastic, MeshCom,
+LoRa APRS, APRS 144.800) od razu włączają dekodowanie; odebrane ramki
+widać w panelu „Wynik” pod widmem, a Stop w oknie Radio je zatrzymuje.
+Filtry, dźwięk, zakres i znaczniki są pod „Więcej ustawień ▾”.
+Sieci / APRS i Lotnictwo mają taką samą listę po lewej: w Sieciach
+kliknięcie kanału ustawia go i włącza odbiór, w Lotnictwie wybierasz
+emisję i źródło, a potem Start.
+Strzałki ← / → na klawiaturze działają jak − / + przy częstotliwości.
+Radio, Sieci / APRS i Lotnictwo to widoki jednego okna; Start w jednym
+widoku sam zatrzymuje odbiór w innym (jeden tuner).
+„Rozpoznaj i dekoduj” w oknie Radio słucha ok. 2 s, rozpoznaje emisję
+i przekazuje ją do dekodera (CW, RTTY, PSK31, FT8…); fonię tylko nazywa.
+Przełącznik „Bias-Tee” jest na górnym pasku każdego okna (obok „Odbiornik”).
+Dawne okna (Dekodery, Skaner, Nasłuch KF/VHF/UHF, SSTV, Radiosondy) są
+w „Więcej ▾”.
+
+KF, VHF i UHF (Więcej ▾). Osobne okna odsłuchu z widmem i wodospadem. Wpisz MHz
+lub wybierz pozycję w „Stacje / częstotliwości”. Katalog jest też w CW /
+RTTY / FT8 i skanerze. „Lotnictwo / mapa” ma osobny nasłuch głosu w AM
+z krokiem 8,333 lub 25 kHz i regulowanym filtrem.
+NDB na RTL-SDR Blog V4: od 500 kHz normalnie, 150–500 kHz
+eksperymentalnie (słabsza czułość, potrzebna długa antena drutowa).
+
+SSTV. Wybierz „Otwórz WAV” albo preset i „Start RTL-SDR V4”. Program
+rozpoznaje Robot 36, Martin 1 i PD120 z nagłówka VIS. Obraz narasta
+linia po linii. „Zapisz PNG” zapisuje wynik w oryginalnej rozdzielczości.
+WEFAX (mapy pogodowe): w oknie SSTV wybierz „WEFAX” i preset DWD
+Pinneberg. Mapa zaczyna się sama po tonie startu; w trakcie transmisji
+kliknij „Zacznij obraz teraz”. „Skos ppm” prostuje pochyloną mapę.
+
+PSK31. W oknie „Dekodery audio / I/Q” wybierz emisję „PSK31”.
+Ustaw preset, np. 14,070 MHz USB, i kliknij ślad stacji na widmie.
+W „Narzędziach” otworzysz WAV i zapiszesz odczyt do pliku TXT.
+
+Olivia. Wybierz emisję „Olivia” w oknie dekoderów, ustaw format 8/250
+(lub format nadajnika) oraz preset 20 m albo 40 m. Kliknij środek sygnału
+na widmie i odczytuj rozmowę w polu tekstu. Nagranie otworzysz w Narzędziach.
+Na Windows katalog olivia ma zostać obok EXE.
+
+MFSK16. W oknie dekoderów wybierz „MFSK16” i kliknij środek sygnału
+na widmie. Domyślny ton audio to 1500 Hz. W Narzędziach otworzysz WAV
+i zapiszesz odczyt do pliku TXT.
+
+Sieci / APRS. Wybierz protokół, Pojedynczy preset i ustawienia swojej sieci.
+RTL-SDR program dostraja sam. Malahit ustaw na radiu i wybierz stereo I/Q
+dla LoRa lub audio RX FM dla APRS AFSK. Najpierw sprawdź Wszystkie ramki,
+potem odczytaną treść w Rozmowie. Klucze kanałów i Regiony są w Narzędziach.
+Na pasku odbioru widać częstotliwość, tryb i źródło. W Rozmowie kliknij
+Szczegóły pod wiadomością, aby zobaczyć region, kopie i trasy. Filtry
+rozwiniesz nad listą wiadomości. Dwuklik otwiera dane RAW.
+Przy nasłuchu kilku sieci naraz (np. MeshCore + Meshtastic) każda sieć
+ma własną kolumnę z kolorowym paskiem i licznikiem; „Osobno | Razem”
+nad listą łączy je z powrotem. W wąskim oknie kolumny są jedna pod drugą.
+Tak samo dzielą się „Wszystkie ramki” i „Usłyszane węzły” (tabele obok
+siebie), a także panel „Wynik” w oknie Radio.
+
+MeshCom i APRS-IS. W Sieci / APRS wybierz protokół meshcom i preset
+„MeshCom EU 433.175 MHz” (stereo I/Q lub RTL-SDR). Stacje MeshCom i APRS
+widać na mapie i liście węzłów; przycisk aprs.fi otwiera stronę stacji.
+Bramka iGate (Narzędzia → APRS-IS / aprs.fi) jest domyślnie wyłączona;
+po wpisaniu znaku i passcode wysyła odebrane pozycje do APRS-IS.
+Mapa sieci Live → APRS-IS: stacje APRS z internetu wokół środka mapy
+(tylko odczyt). Opcje ▾: promień, „Pokaż z ostatnich” i „Środek tutaj”.
+
+Odbiór naprzemienny na jednym RTL-SDR V4. Przy zatrzymanym odbiorze
+w „Sieci / APRS → Odbiornik” wybierz „RTL-SDR V4 (USB)” oraz tryb
+„MeshCore + Meshtastic EU868”. Włącz „Odbiór naprzemienny · EU868 i drugie
+pasmo”, wpisz drugą częstotliwość, wybierz emisję i naciśnij Start.
+Dla FT8 wybierz np. 14,074 MHz i zsynchronizuj zegar systemowy. FT8
+i FT4 automatycznie dopasowują czas odsłuchu do slotu UTC. Odczyt
+drugiej emisji znajdziesz w „Drugie pasmo”, a ramki mesh w zwykłych
+kartach. Tuner odbiera pasma po kolei. Transmisje na drugim paśmie
+w trakcie bieżącego nasłuchu mogą zostać pominięte.
+
+Wszystkie ramki pokazują region i trasę. Włącz Kolumny techniczne, aby
+zobaczyć też numer ramki, SF, BW i pewność rozpoznania. W Usłyszanych
+węzłach wybierz wiersz, aby sprawdzić szczegóły albo otworzyć mapę.
+Kafle nad tabelą pokazują ostatnio usłyszane węzły; zielona dioda
+oznacza odbiór w ciągu 15 min, żółta w ciągu 2 h. Kliknij kafel, aby
+zaznaczyć węzeł.
+
+Motyw Pulse (lista w nagłówku): ciemny, złote akcenty, stan odbioru
+w nagłówku jednym zdaniem i diodą (zielona – odbiór, żółta – oczekiwanie,
+czerwona – błąd z podpowiedzią). Opisy w prawym panelu włączysz
+przełącznikiem „Pokaż opisy i podpowiedzi”.
+
+Mapa sieci Live. Na pasku „Trasa:” wybierz Ostatnia, 3 ostatnie,
+Wszystkie albo Z historii…. Po prawej pojawia się opis pakietu: czym jest
+(prostym językiem), sieć, kanał, region, nadawca, skoki przez repeatery,
+sygnał i treść. Numery na mapie to kolejne skoki. „Ukryj opis” go zwija, „◂ Pokaż opis” w rogu mapy przywraca. Długie nazwy
+repeaterów w liście przewijają się same.
+Opcje: Kolory mapy (domyślnie Ciemna), kolor każdej trasy, grubość linii,
+animacja tras. Przeciąganie i przybliżanie mapy jest płynne.
+Mapa offline: Opcje → „Mapa offline – pobierz…” → Polska albo widoczny
+obszar, suwak szczegółów, rozmiar przed pobraniem (dane OpenStreetMap
+przez Protomaps). Zoom i auto-zoom są płynne.
+Auto-zoom do trasy (Opcje): mapa sama pokazuje nową lub wybraną trasę;
+po ręcznym przesunięciu czeka na Live albo Dopasuj.
+Motyw Transceiver (lista motywów): bursztynowy wyświetlacz, zegar UTC,
+S-metr wskazówkowy (prawy klik: Ustaw S9), pasek informacji (Info ▾:
+NOAA, Open-Meteo, USGS, mesh). Tło widma: Opcje widma → Tło widma.
+Stacje (Radio): przemienniki z całej Polski, radio UKF (UKE), morskie,
+kolej, CB, satelity. „Lokalizacja…” – najbliższe pierwsze. „Podpisy ▾”
+– co pokazać na widmie (każdą kategorię można ukryć). Mapa: Opcje →
+„Przemienniki”, kliknięcie → „Słuchaj w Radio”.
+DSP ▾ (Radio, obok Głośności): NB – trzaski, NR – szum (Siła NR),
+ANF – gwizd nośnej w AM/SSB; „Spektrogram dźwięku” pokazuje 0–4 kHz.
+‹ i › przechodzą między trasami, Pauza zatrzymuje widok, Live wraca.
+Opcje i Legenda są zwinięte. Pełna mapa powiększa widok, a Esc go przywraca.
+Węzły bez GPS można obejrzeć w Grafie sieci.
+APRS-IS (stacje z internetu) widać tylko przy sieci APRS, nie przy MeshCore.
+
+W Rozmowie i na Mapie sieci Live kliknij „Rozwiń widmo i wodospad”.
+Podgląd możesz zwinąć w dowolnej chwili.
+W każdym module otwórz „Opcje widma i wodospadu” nad wykresem.
+Suwak „Wysokość wodospadu” jest pod wykresem. Przesuń go w prawo, żeby powiększyć wodospad.
+Przycisk „Tylko widmo” ukrywa wodospad i ustawienia. Wróć przyciskiem „Pokaż wodospad”.
+„Wypełnienie pasma” włącza lub wyłącza kolorowe tło kanału. Maks. wierszy/s zmienia
+tempo rysowania do 15 wierszy/s zależnie od napływu próbek. Automatyczne
+kolory dopasowują skalę do sygnału. Ślad na widmie to jeszcze nie ramka.
+
+Diagnostyka Mesh i Oś czasu. Sprawdź liczniki i porównaj sieci na wykresie.
+Rozwiń Szczegóły raportu lub kliknij wykres i rozwiń Szczegóły przedziału.
+Oś czasu prowadzi do wcześniejszych ramek. Pomiar numerowany porównuje
+dwie serie wiadomości, np. przed i po zmianie anteny.
+
+Skaner KF / VHF / UHF. Wybierz zakres i emisję. Użyj Start skanowania
+albo wpisz MHz i kliknij Słuchaj. Włącz Dźwięk i sprawdź głośniki.
+Wykrycia rozwijają listę zapisanych sygnałów również na pełnym ekranie.
+Najedź na złote wykrycie lub zieloną pozycję z katalogu, aby odczytać szczegóły.
+Kliknij złotą kreskę na pasku przeglądu, aby zaznaczyć wykrycie w tabeli.
+Parametry odbiornika są w „Odbiorniku”, a wygląd wykresu w „Opcjach widma i wodospadu”.
+Po zatrzymaniu skanu na sygnale widmo pokazuje bieżący fragment I/Q.
+W VHF wybierz „Radio UKF FM”, tryb WFM i kliknij „Słuchaj”.
+Nad widmem zobaczysz nazwę stacji i RadioText, jeśli stacja je nadaje.
+Podświetlony przycisk (Opcje, Filtry, Więcej ustawień…) = panel jest
+otwarty; po zwinięciu podświetlenie znika. „DSP” świeci, gdy filtr działa.
+Start świeci podczas odbioru; bez odbioru jest zwykły, a Stop szary.
+Aktualizacje: raz dziennie program pyta GitHub o nowe wydanie. Gdy jest,
+pod przyciskami widoków pojawia się pasek z „Pobierz” (strona wydania).
+Nic nie instaluje się samo. Wyłączysz to w „Więcej ▾”.
+DAB+ (radio cyfrowe): w oknie Radio → Pasma → Radiofonia → „DAB+”.
+Raz kliknij „Skanuj wszystkie bloki”, potem wybierz znaleziony multipleks
+i stację. Widać slajd, tytuł utworu (DLS) i jakość odbioru (SNR).
+Przekaż do dekodera przenosi
+ustawienia CW, RTTY, FT8, FT4, JS8, WSPR lub PSK31 do osobnego okna.
+
+CW / RTTY / FT8 / FT4 / JS8 / WSPR / PSK31 / Olivia / MFSK16. Wybierz emisję, źródło i częstotliwość, a potem Start.
+Źródło i parametry są w „Odbiorniku”. Zoom i regulację wodospadu
+znajdziesz w „Opcjach widma i wodospadu”. Przyciski + i − zmieniają częstotliwość o krok.
+Dla FT8 i FT4 zsynchronizuj zegar i ustaw częstotliwość USB. Dla FT4 na 20 m wybierz 14,080 MHz, a na 40 m 7,0475 MHz. Odczyt pojawia się po okresie 7,5 s. Możesz też otworzyć próbkę WAV PCM16 mono 12 kHz.
+JS8 Normal pokazuje znak i treść wiadomości. Zachowaj katalog js8 obok EXE.
+Paczka zawiera dekoder WSPR wsprd. Na Windows zostaw katalog wspr obok RadioMesh-IQ.exe. Wybierz WSPR i preset, np. 14,095600 MHz USB na 20 m. Zsynchronizuj UTC. Odczyt po pełnym okresie 2 min pokaże znak, lokator i zgłoszoną moc w dBm.
+
+Lotnictwo / mapa. Do lokalnego ADS-B wybierz 1090 MHz i odbiornik
+obsługujący I/Q 2 MS/s. Bez odbiornika wybierz ADSB.lol lub ADSB.fi,
+ustaw obszar i naciśnij Start. OGN pokazuje urządzenia ze zgodą w DDB.
+Własne aircraft.json wymaga działającego serwera. Po kliknięciu samolotu
+opis pojawia się na mapie lub pod pełną tabelą. Ustawienia są w Odbiorniku,
+a wyszukiwanie i alarmy w Filtrach. Widmo i Samoloty można zwinąć.
+
+ACARS VHF. Wybierz ten tryb u góry okna Lotnictwo / mapa, ustaw RTL-SDR
+USB lub SDRplay USB i kliknij Start. Program nasłuchuje pięciu kanałów VHF
+jednocześnie. Kliknij odebrany wiersz, aby przeczytać pełną treść pod tabelą.
+
+VDL2 VHF. W Lotnictwo / mapa wybierz VDL2 VHF i uruchom RTL-SDR USB.
+Tabela pokazuje adresy, typ i treść, jeśli została odczytana. W Windows
+zostaw katalog vdl2 obok EXE. Kliknięcie wiersza otwiera opis ramki.
+JSON jest pod Surowe dane, a Pokaż widmo znajduje się u góry okna.
+Filtr VDL2 domyślnie dopuszcza ±4 ppm. Próg można zmienić albo wyłączyć
+na górnym pasku. Zmiany podczas odbioru zastosuj przez Stop i Start.
+
+W Narzędziach włącz zapis sesji, otwórz Historię sesji albo Moje profile.
+F11 powiększa widok, a Esc przywraca zwykły układ.
+
+Pełny opis instalacji, wszystkich modułów i typowych problemów
+znajdziesz w INSTRUKCJA-PELNA-v46.1.txt.
+
+Dekoder LoRa pracuje w C++. Obsługuje odbiór MeshCore, Meshtastic i LoRa APRS.
+Kod RadioMesh IQ jest na MIT. Licencje składników opisuje LICENCJE.txt.
+
+ 
+Radiosondy meteorologiczne
+Otwórz „Radiosondy” i kliknij „Auto skan RS41”. Program przeszukuje w pętli zakres 400,15–406 MHz. Po odczytaniu poprawnej pozycji GPS zatrzymuje skan, ustawia wykrytą częstotliwość i rysuje ślad sondy na mapie offline. Po 15 sekundach bez poprawnej pozycji GPS od śledzonej sondy program sam wznawia skanowanie. Dotychczasowy ślad pozostaje na mapie podczas skanu. Gdy program wykryje inną sondę, poprzedni ślad możesz wyświetlić ponownie, wybierając ją z tabeli. Przycisk „Stop RTL” kończy odbiór i skanowanie. Znany kanał możesz też wybrać ręcznie. Wpisz częstotliwość w MHz albo wybierz sondę z listy i kliknij „Ustaw MHz z listy”. Kliknij „Start RTL-SDR · RS41”. Program dekoduje pozycję GPS sondy Vaisala RS41 i rysuje kolejne odebrane punkty na mapie offline. Ślad jest dostępny w bieżącym oknie. Przed zmianą częstotliwości kliknij „Stop RTL”. Punkt odniesienia służy do obliczania azymutu i odległości. Domyślnie jest to Warszawa. „Pobierz z SondeHub” pokazuje ostatnie pozycje z sieci, a „Skaner pasma sond” otwiera podgląd zakresu 400,15–406 MHz. Odbiór RTL-SDR działa samodzielnie. Własne źródło radiosonde_auto_rx można nadal dodać przez UDP na 127.0.0.1:55673 (PAYLOAD_SUMMARY).
+ 
+Widmo w SSTV pokazuje dźwięk doprowadzony do dekodera z odbiornika lub WAV. Wodospad działa podczas odbioru. Przeciągnij separator, aby zmienić wysokość obrazu i wykresu.
+ 
+Katalog nasłuchowy
+W oknach KF, VHF, UHF i AM lotnicze wybierz „Stacje / częstotliwości”. Wpisz nazwę stacji, kod lotniska, kraj lub częstotliwość. Kanał lotniczy i fizyczna nośna mogą mieć różne liczby. Program przelicza oznaczenia 8,33 kHz z AIP i stroi do nośnej. Grupa „Ratownictwo” zawiera publicznie udokumentowane częstotliwości współdziałania.
+
+Panel Rozwiń widmo i wodospad jest dostępny na wszystkich kartach głównego okna. W karcie Widmo i wodospad wykres zajmuje całą kartę.
+
+Nasłuch KF / VHF / UHF: pasmo wybierasz kaflami (grupa, potem pasmo);
+każde pasmo pamięta częstotliwość i tryb. Tryb Auto słucha ok. 2 s
+i rozpoznaje emisję (NFM, AM, SSB, CW, RTTY, PSK31); wynik widać obok trybu.

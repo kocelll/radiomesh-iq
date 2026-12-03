@@ -1,0 +1,199 @@
+{
+  "meshcore_default": {
+    "enabled": true
+  },
+  "keys": [
+    {
+      "name": "#test",
+      "key": "9cd8fcf22a47333b591d96a2b848b73f",
+      "protocol": "meshcore",
+      "enabled": true
+    },
+    {
+      "name": "#bot",
+      "key": "eb50a1bcb3e4e5d7bf69a57c9dada211",
+      "protocol": "meshcore",
+      "enabled": true
+    },
+    {
+      "name": "#hydepark",
+      "key": "33ac60900b41276707b74b37a240c222",
+      "protocol": "meshcore",
+      "enabled": true
+    },
+    {
+      "name": "#emergency",
+      "key": "e1ad578d25108e344808f30dfdaaf926",
+      "protocol": "meshcore",
+      "enabled": true
+    },
+    {
+      "name": "#konstrukcje",
+      "key": "9ead2cda83f5a99d148f4c5e689ebdc0",
+      "protocol": "meshcore",
+      "enabled": true
+    },
+    {
+      "name": "#kielce",
+      "key": "0a02f01fe7d042df4e7f8437eeb24e69",
+      "protocol": "meshcore",
+      "enabled": true
+    },
+    {
+      "name": "#meteo",
+      "key": "7ca4f9aad450fd2a87f308d7c4dd0b4d",
+      "protocol": "meshcore",
+      "enabled": true
+    },
+    {
+      "name": "#sf6",
+      "key": "83561ca92fbfc2a6eb790c57b88566f2",
+      "protocol": "meshcore",
+      "enabled": true
+    },
+    {
+      "name": "#swietokrzyskie",
+      "key": "e8559cdcdbf2b421b4f0036bdc00e596",
+      "protocol": "meshcore",
+      "enabled": true
+    },
+    {
+      "name": "#warszawa",
+      "key": "b729fe1bde5e11db9ea53523cfc9ec75",
+      "protocol": "meshcore",
+      "enabled": true
+    },
+    {
+      "name": "#szkielet",
+      "key": "59f4f30b25b82c50ca84c29545fd4745",
+      "protocol": "meshcore",
+      "enabled": true
+    },
+    {
+      "name": "#hamradio",
+      "key": "83c8b01997654265938da8765cbc7db9",
+      "protocol": "meshcore",
+      "enabled": true
+    },
+    {
+      "name": "#pulawy",
+      "key": "32184cd5918aac1243f17de98dd115ad",
+      "protocol": "meshcore",
+      "enabled": true
+    },
+    {
+      "name": "#bot-test",
+      "key": "eee642a078e17d90283fbdf4b743eef4",
+      "protocol": "meshcore",
+      "enabled": true
+    },
+    {
+      "name": "#ham",
+      "key": "5270db3979da687fa133fec6684cd952",
+      "protocol": "meshcore",
+      "enabled": true
+    },
+    {
+      "name": "#nowysacz",
+      "key": "d818c51f64cd4041a20afd66c5937cc8",
+      "protocol": "meshcore",
+      "enabled": true
+    },
+    {
+      "name": "#polska",
+      "key": "f853890b33a4577c798d9e172aa983fc",
+      "protocol": "meshcore",
+      "enabled": true
+    },
+    {
+      "name": "#mazowsze",
+      "key": "84ed42e696694b0140db46ca0c29433f",
+      "protocol": "meshcore",
+      "enabled": true
+    },
+    {
+      "name": "#ping",
+      "key": "3cae16fd067ba9c32a98be22e9b98525",
+      "protocol": "meshcore",
+      "enabled": true
+    },
+    {
+      "name": "#testing",
+      "key": "cde5e82cf515647dcb547a79a4f065d1",
+      "protocol": "meshcore",
+      "enabled": true
+    },
+    {
+      "name": "#lzbot",
+      "key": "9fb84e4115c406a4c9b1eea219fc724d",
+      "protocol": "meshcore",
+      "enabled": true
+    },
+    {
+      "name": "#tech",
+      "key": "5177b749eefbfab3c90a21b4e2518c5f",
+      "protocol": "meshcore",
+      "enabled": true
+    },
+    {
+      "name": "#bot-mazowsze",
+      "key": "16258313b7e7ae244e3def6fd04e560d",
+      "protocol": "meshcore",
+      "enabled": true
+    },
+    {
+      "name": "#rpt",
+      "key": "222d4be90289460462affc2a92f16182",
+      "protocol": "meshcore",
+      "enabled": true
+    },
+    {
+      "name": "#wolomin",
+      "key": "6e916b2262dcaa542cc05da5823f01f5",
+      "protocol": "meshcore",
+      "enabled": true
+    },
+    {
+      "name": "#meshbot",
+      "key": "715ec33f34f7f0d76240a53f3224ee0e",
+      "protocol": "meshcore",
+      "enabled": true
+    },
+    {
+      "name": "#botlodzkie",
+      "key": "62c7f8689af078176b1f2d0704cd13cb",
+      "protocol": "meshcore",
+      "enabled": true
+    },
+    {
+      "name": "#siekierki",
+      "key": "4e7fedb604ba78e4827b56336ff628a4",
+      "protocol": "meshcore",
+      "enabled": true
+    },
+    {
+      "name": "#mcwebui",
+      "key": "46faba41ee922b2d0d15b09e4982cc3c",
+      "protocol": "meshcore",
+      "enabled": true
+    },
+    {
+      "name": "#meshcore",
+      "key": "2fa78a5aef618e7c2a78f0ab5c8869b3",
+      "protocol": "meshcore",
+      "enabled": true
+    },
+    {
+      "name": "#prepper-bielany",
+      "key": "c53784d83dae53db0c174ffbfe08b5d3",
+      "protocol": "meshcore",
+      "enabled": true
+    },
+    {
+      "name": "#kobylka",
+      "key": "e028a974e435ca4f822b7749de1702a1",
+      "protocol": "meshcore",
+      "enabled": true
+    }
+  ]
+}
