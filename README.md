@@ -33,3 +33,14 @@ każdego wydania (Linux, macOS) obok skryptów budowania.
 
 Kod RadioMesh IQ: MIT (`LICENSE.txt`). Warunki bibliotek, map i źródeł danych
 oraz osobnych programów pomocniczych są w `LICENCJE.txt`.
+
+## Jak to powstaje
+
+- Program piszę z pomocą AI (Claude). Nie ukrywam tego.
+- O tym, co wchodzi do wydania, decyduję sam. Pomysły biorą się z Waszych zgłoszeń i z tego, czego mi brakuje przy nasłuchu.
+- Przed wydaniem program przechodzi automatyczne testy (ponad 130 plików testowych), a gotowy plik EXE jest sprawdzany osobno.
+- Odbiór sprawdzam na swoim sprzęcie: RTL-SDR V4 i Malahit. Jeśli czegoś nie sprawdziłem na prawdziwym sygnale (np. DAB+), piszę to wprost w opisie wydania.
+- Program tylko odbiera. Niczego nie nadaje i nie zmienia sieci, które słucha.
+- To projekt hobbystyczny. Używasz na własną odpowiedzialność. Błędy zgłaszaj w Issues.
+
+kocel💣 — radiomesh.pl
